@@ -1,0 +1,29 @@
+# Data — FastF1 cache and race parquet (download with data_loader.py)
+data/
+~/f1_cache/
+
+# Model weights — too large for GitHub; train from source
+models/*.pt
+models/*.zip
+models/*.pkl
+models/stride_cv/
+models/stride_cv_uq/
+
+# Training/eval output logs
+logs/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Environment files
+.env
+*.env
