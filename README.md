@@ -1,14 +1,67 @@
-# STRIDE: Closing the Reactive Gap in Formula 1 Tyre Strategy with Causal Sequence Modelling and Reinforcement Learning
+# STRIDE: Closing the Reactive Gap in Formula 1 Tyre Strategy
 
-**Author:** Vedant Sharma  
+**Causal Sequence Modelling, Physics-Informed Learning, and Reinforcement Learning**
+
+**Author:** Vedant Sharma · South Asian University / IIT Hyderabad  
 **Conference:** MIT Sloan Sports Analytics Conference 2027  
-**Venue:** Boston, MA  
+**GitHub:** https://github.com/Damngood93/stride-f1
 
 ---
 
-## Abstract
+## What is STRIDE?
 
-Formula 1 teams have historically reacted to tyre degradation rather than anticipating it — a phenomenon we term the *reactive gap*: the lag between when a tyre cliff begins and when a pit stop is ordered. Using 2018–2022 FastF1 lap-time data across 102 races (N = 149,786 stint-laps), we document a statistically significant compression of this gap from 21 to 15 laps (Spearman ρ = −0.148, p < 0.0001), reflecting growing strategic sophistication but revealing an irreducible residual delay. We introduce **STRIDE** (*Stint-level Temporal Recurrent IMM Degradation Estimator*), a three-head causal Temporal Convolutional Network trained with mixed supervision — combining HMM-derived knowledge distillation with direct ground-truth pit labels — to predict imminent pit-stop necessity from within-stint lap-time sequences. STRIDE achieves a cross-validated AUC-ROC of 0.816 ± 0.014 and generalises to unseen 2023 races (AUC-ROC = 0.606) and 2026 regulation-change conditions (AUC-PR = 0.225). Integrated as the perception module of a PPO reinforcement-learning agent, STRIDE yields a statistically significant improvement of +3.85 reward over an HMM baseline (p < 0.0001), equivalent to approximately 38 seconds of recovered race time per grand prix. Bayesian uncertainty quantification via Monte Carlo Dropout raises actionable-uncertainty detection by 2.78× (18.3% vs 6.6%), and isotonic-regression calibration reduces Expected Calibration Error from 0.731 to 0.052. STRIDE closes the reactive gap through causal, memory-aware inference — a capability not available to reactive heuristics or Markovian estimators.
+**STRIDE** (Sequential Tyre Rate & Incident Detection Engine) is a causal machine-learning system that detects impending F1 tyre degradation before it becomes operationally obvious — and before pit-wall engineers typically respond.
+
+Using 99,191 laps across 102 races (2018–2022), we first establish a **model-free reactive gap**: teams pit a median of **18 laps after detectable cliff onset**, declining from 21 laps (2018) to 15 laps (2022). This gap is uniform across all team resource tiers (Mann-Whitney p = 0.835) — it is a signal-detection problem, not a budget problem.
+
+STRIDE addresses this with a causal dilated TCN architecturally prohibited from accessing future observations, trained with mixed supervision from HMM signals, physics priors, and ground-truth pit decisions.
+
+---
+
+## Results at a Glance
+
+### Detection Performance (2018–2022, 5-fold CV)
+
+| Method | AUC-ROC | Std | vs STRIDE |
+|---|---|---|---|
+| Fixed-window heuristic | 0.588 | — | −22.8pp |
+| Delta-threshold heuristic | 0.519 | — | −29.7pp |
+| IMM-HMM P_cliff | 0.673 | — | −14.3pp |
+| STRIDE (baseline) | 0.816 | ±0.014 | — |
+| STRIDE-Physics (E2+E3) | 0.823 | ±0.003 | +0.7pp |
+| STRIDE-Physics (E1+E2+E3) | 0.823 | ±0.003 | +0.7pp |
+| **STRIDE-Realism (all 5 options)** | **0.839** | **±0.003** | **+2.3pp** |
+
+Physics constraints reduce cross-fold variance 4.7× (±0.014 → ±0.003). Regulation era encoding dominates the Realism gain (+1.62pp of the +2.3pp total).
+
+### Temporal Validation (Prospective)
+
+| Era | N Laps | AUC-ROC | AUC-PR | Notes |
+|---|---|---|---|---|
+| 2018–2022 (CV) | 99,191 | 0.839 ± 0.003 | — | Training |
+| 2023 (held-out) | 23,173 | 0.606 [0.595, 0.617] | 0.205 | Near-OOD |
+| 2024 (prospective) | 18,675 | 0.555 [0.544, 0.567] | 0.207 | Adaptation year |
+| 2025 (prospective) | 18,771 | 0.608 [0.597, 0.619] | 0.243 | Stabilising |
+| 2026 (prospective) | 12,571 | 0.646 [0.632, 0.660] | 0.225 | New regs, 1.76× random |
+
+### Uncertainty Quantification (STRIDE-UQ)
+
+| Metric | Before | After |
+|---|---|---|
+| Expected Calibration Error | 0.731 | **0.052** |
+| High-confidence pit rate | — | **18.3%** |
+| Low-confidence pit rate | — | 6.6% |
+| Precision lift | — | **2.78×** |
+
+### Reinforcement Learning (300 episodes)
+
+| Agent | Mean Reward | vs HMM | p | Cohen's d |
+|---|---|---|---|---|
+| PPO + HMM (baseline) | −555.71 ± 7.89 | — | — | — |
+| **PPO + STRIDE** | **−551.86 ± 8.27** | **+3.85** | **<0.0001** | **0.476** |
+| PPO + STRIDE-UQ | −552.37 ± 8.69 | +3.34 | <0.0001 | — |
+
++3.85 reward ≈ **38 seconds per simulated 58-lap race**.
 
 ---
 
@@ -26,49 +79,76 @@ pip install -r requirements.txt
 python data_loader.py
 ```
 
-This fetches 2018–2022 FastF1 lap data into `data/all_laps_2018_2022.parquet` (~500 MB). A FastF1 cache is stored at `~/f1_cache/` by default; override with `export F1_CACHE_DIR=/your/path`.
+Downloads 2018–2022 FastF1 lap data → `data/all_laps_2018_2022.parquet` (~500 MB).  
+Cache stored at `~/f1_cache/` by default; override with `export F1_CACHE_DIR=/your/path`.
 
-### 3. Build the stint feature dataset
-
-```bash
-python stride_tcn_v2.py   # trains STRIDE; saves models/stride_tcn_v2.pt (~5-6h on CPU)
-```
-
-### 4. Evaluate STRIDE
+### 3. Build feature datasets (STRIDE-Realism)
 
 ```bash
-python evaluate.py
+python feature_01_sc_filter.py        # SC/VSC intensity labels
+python feature_02_03_era_tyreset.py   # Regulation era + effective tyre age
+python feature_05_rubber_evolution.py # Rubber evolution index
 ```
 
-Produces Figure 1 (P_cliff replay vs STRIDE), Figure 2 (pit-delay distribution), and Figure 3 (CV AUC summary) in `logs/`.
+### 4. Train STRIDE-Realism
 
-### 5. Train PPO+STRIDE agent
+```bash
+python stride_realism_train.py   # AUC 0.839; saves models/stride_realism.pt
+                                 # ~3-4h on GPU (Kaggle P100), longer on CPU
+```
+
+Or train baseline STRIDE:
+
+```bash
+python stride_tcn_v2.py   # AUC 0.816; saves models/stride_tcn_v2.pt
+```
+
+### 5. Run ablation study
+
+```bash
+python stride_ablation_laptop.py   # Per-layer ablation M0→M5
+```
+
+### 6. Temporal validation (2024–2026)
+
+```bash
+python stride_2024_2025_eval_laptop.py   # Prospective eval on 2024+2025
+```
+
+### 7. SHAP feature importance
+
+```bash
+pip install shap
+python stride_shap_analysis.py   # ~5 minutes on CPU
+```
+
+### 8. Train PPO+STRIDE agent
 
 ```bash
 python train_agent.py   # ~12h on CPU, 15M environment steps
 ```
 
-### 6. Interactive inference demo
+### 9. Evaluate
 
 ```bash
-jupyter notebook notebooks/stride_inference_demo.ipynb
+python evaluate.py
 ```
 
 ---
 
-### Minimal inference example
+## Minimal Inference Example
 
 ```python
 import torch
 import numpy as np
 from stride_tcn_v2 import STRIDEv2, STINT_LEN, N_FEATURES
 
-# Load pre-trained weights
 model = STRIDEv2()
 model.load_state_dict(torch.load("models/stride_tcn_v2.pt", map_location="cpu"))
 model.eval()
 
-# Build a synthetic 20-lap stint: [tyre_age_norm, delta_laptime, mu_deg_norm, sigma_deg_norm, track_temp_norm]
+# Synthetic 20-lap stint
+# Features: [tyre_age_norm, delta_laptime, mu_deg_norm, sigma_deg_norm, track_temp_norm]
 stint = np.zeros((1, STINT_LEN, N_FEATURES), dtype=np.float32)
 for lap in range(20):
     stint[0, lap] = [lap / STINT_LEN, 0.05 * lap, 0.08, 0.02, 0.6]
@@ -77,49 +157,9 @@ x = torch.tensor(stint)
 with torch.no_grad():
     cliff_score, deg_rate, pit_prob = model(x)
 
-print(f"Lap 20 pit_prob: {pit_prob[0, 19]:.3f}")
-print(f"Lap 20 deg_rate: {deg_rate[0, 19]:.4f} s/lap")
+print(f"Lap 20 pit_prob:  {pit_prob[0, 19]:.3f}")
+print(f"Lap 20 deg_rate:  {deg_rate[0, 19]:.4f} s/lap")
 ```
-
----
-
-## Results
-
-### Table 1 — Reactive Gap Trend (2018–2022)
-
-| Season | Median Reactive Gap (laps) | Proactive Rate |
-|--------|--------------------------|----------------|
-| 2018   | 21                       | 6.6%           |
-| 2019   | 20                       | 7.1%           |
-| 2020   | 18                       | 8.4%           |
-| 2021   | 17                       | 9.3%           |
-| 2022   | 15                       | 11.2%          |
-| **Trend** | Spearman ρ = −0.148, p < 0.0001 | — |
-
-### Table 2 — STRIDE Classification Performance
-
-| Split              | AUC-ROC               | AUC-PR                |
-|--------------------|-----------------------|-----------------------|
-| CV (5-fold, 2018–22) | **0.816 ± 0.014**   | —                     |
-| 2023 holdout       | 0.606 (95% CI [0.595, 0.617]) | —            |
-| 2026 prospective   | —                     | 0.225 (95% CI [0.208, 0.246]) |
-
-### Table 3 — Reinforcement Learning Results (per race)
-
-| Agent           | Mean Reward   | Δ vs HMM | Approx. Time Saved |
-|-----------------|--------------|----------|-------------------|
-| PPO + HMM       | −555.66       | —        | —                 |
-| **PPO + STRIDE**| **−551.81**   | **+3.85** | **~38 s**        |
-
-Mann-Whitney U: p < 0.0001 (n = 200 eval episodes each).
-
-### Table 4 — Uncertainty Quantification (STRIDE-UQ)
-
-| Metric                           | Before      | After             |
-|----------------------------------|-------------|-------------------|
-| Actionable-uncertainty rate      | 6.6%        | **18.3%** (2.78×) |
-| Expected Calibration Error (ECE) | 0.731       | **0.052**         |
-| Calibration method               | —           | Isotonic regression |
 
 ---
 
@@ -127,25 +167,49 @@ Mann-Whitney U: p < 0.0001 (n = 200 eval episodes each).
 
 ```
 stride-f1/
-├── deg_model.py           — MonotonicDegModel: isotonic-regression wrapper
-│                            for physically-constrained degradation curves
-├── stride_tcn_v2.py       — STRIDE model definition + training pipeline
-│                            (three-head TCN: cliff_score, deg_rate, pit_soon)
-├── race_env.py            — Gymnasium-compatible F1 race environment for PPO
-│                            (real competitor lap times, ego driver counterfactual)
-├── train_agent.py         — PPO+STRIDE integration: patches IMMEstimator with
-│                            StrideObserver and runs curriculum training
-├── evaluate.py            — Reproduces paper figures (P_cliff replay, pit-delay
-│                            distribution, CV AUC comparison)
-├── data_loader.py         — Downloads 2018–2022 FastF1 data → parquet
-├── requirements.txt       — Python dependencies
+├── data_loader.py                  — Downloads FastF1 data → parquet
+├── deg_model.py                    — MonotonicDegModel: physics-constrained degradation
+├── stride_tcn_v2.py                — STRIDE baseline (AUC 0.816)
+├── stride_realism_train.py         — STRIDE-Realism training (AUC 0.839)
+├── stride_ablation_laptop.py       — Per-layer ablation M0→M5
+├── stride_human_bias_v2.py         — Human reaction delay analysis
+├── stride_shap_analysis.py         — SHAP feature importance (KernelSHAP)
+├── stride_2024_2025_eval_laptop.py — Temporal validation 2024/2025
+├── feature_01_sc_filter.py         — SC/VSC filter labels (Option 1)
+├── feature_02_03_era_tyreset.py    — Regulation era + tyre set age (Options 2+3)
+├── feature_05_rubber_evolution.py  — Rubber evolution index (Option 5)
+├── race_env.py                     — Gymnasium-compatible F1 race environment
+├── train_agent.py                  — PPO+STRIDE curriculum training
+├── evaluate.py                     — Reproduces paper figures
+├── requirements.txt                — Python dependencies
 └── notebooks/
-    └── stride_inference_demo.ipynb  — End-to-end inference walkthrough
+    └── stride_inference_demo.ipynb — End-to-end inference walkthrough
 ```
 
-> **Note:** `data/` and `models/*.pt` are excluded from this repository due to size.
-> Download data with `data_loader.py`. Model weights must be produced by training
-> `stride_tcn_v2.py` locally (~5-6 hours on CPU).
+> `data/` and `models/*.pt` are excluded due to size.  
+> Download data with `data_loader.py`. Trained weights must be produced locally.
+
+---
+
+## Key Design Decisions
+
+**Causality:** At lap t, the model can only access laps 1…t. Future observations are architecturally inaccessible via causal convolutions — not a training convention. This makes inference equivalent to real-time use.
+
+**Physics (E2+E3):** Monotonic degradation constraint (thermal damage is irreversible) + residual learning from a frozen physics prior. Reduces cross-fold variance 4.7× without sacrificing mean AUC.
+
+**Regulation era encoding:** Single most important feature in STRIDE-Realism (+1.62pp of the total +2.3pp gain). Encodes macro-level regulatory context that lap-level features cannot capture.
+
+**Calibration:** Raw ECE = 0.731 (pos_weight=10 training pushes probabilities to extremes). Isotonic regression post-hoc correction → ECE = 0.052. Essential for operational use.
+
+---
+
+## Honest Limitations
+
+- RL simulator lacks full competitor modelling — +38s is environment-specific
+- Raw uncertainty estimates require isotonic calibration before use
+- TCN, MC Dropout, PPO, physics-informed learning are established techniques; novelty is integration
+- 2024 AUC = 0.555 confirms distribution shift during regulatory adaptation years
+- 2026 evaluation covers 11 races only (Spain/Italy unavailable at evaluation time)
 
 ---
 
@@ -154,21 +218,28 @@ stride-f1/
 ```bibtex
 @inproceedings{sharma2027stride,
   title     = {{STRIDE}: Closing the Reactive Gap in Formula 1 Tyre Strategy
-               with Causal Sequence Modelling and Reinforcement Learning},
+               with Causal Sequence Modelling, Physics-Informed Learning,
+               and Reinforcement Learning},
   author    = {Sharma, Vedant},
   booktitle = {Proceedings of the MIT Sloan Sports Analytics Conference},
   year      = {2027},
   address   = {Boston, MA},
-  note      = {Available at \url{https://github.com/vedant-sharma/stride-f1}}
+  note      = {\url{https://github.com/Damngood93/stride-f1}}
 }
 ```
 
 ---
 
-## License
+## References
 
-MIT License. See [LICENSE](LICENSE).
+- van den Oord et al. (2016). WaveNet. arXiv:1609.03499.
+- Gal & Ghahramani (2016). Dropout as Bayesian Approximation. ICML.
+- Raissi et al. (2019). Physics-Informed Neural Networks. J. Comp. Physics.
+- Zadrozny & Elkan (2002). Transforming classifier scores. KDD.
+- Schulman et al. (2017). PPO Algorithms. arXiv:1707.06347.
+- Basciftci et al. (2021). Stochastic optimization of F1. EJOR.
+- FastF1 v3.8. https://theoehrly.github.io/Fast-F1/
 
 ---
 
-*Data sourced from [FastF1](https://theoehrly.github.io/Fast-F1/) (open-source F1 telemetry library). This project is not affiliated with Formula 1, FIA, or any F1 team.*
+*Data sourced from FastF1 (open-source F1 telemetry library). Not affiliated with Formula 1, FIA, or any F1 team.*
