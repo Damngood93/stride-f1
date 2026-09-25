@@ -1,6 +1,6 @@
 # STRIDE: Closing the Reactive Gap in Formula 1 Tyre Strategy
 
-**Causal Sequence Modelling, Physics-Informed Learning, and Reinforcement Learning**
+**Causal Sequence Modelling and Physics-Informed Learning**
 
 **Author:** Vedant Sharma · South Asian University / IIT Hyderabad  
 **Conference:** MIT Sloan Sports Analytics Conference 2027  
@@ -8,13 +8,9 @@
 
 ---
 
-## What is STRIDE?
+## Abstract
 
-**STRIDE** (Sequential Tyre Rate & Incident Detection Engine) is a causal machine-learning system that detects impending F1 tyre degradation before it becomes operationally obvious — and before pit-wall engineers typically respond.
-
-Using 1,967 tyre stints and 99,191 laps across 102 races (2018–2022), we first establish a **model-free reactive gap**: teams pit a median of **18 laps after detectable cliff onset** (mean 18.8, IQR [11, 26]), declining from 21 laps (2018) to 15 laps (2022). This gap is uniform across all team resource tiers (Mann-Whitney p = 0.835) — it is a signal-detection problem, not a budget problem.
-
-STRIDE addresses this with a causal dilated TCN architecturally prohibited from accessing future observations, trained with mixed supervision from HMM signals, physics priors, and ground-truth pit decisions.
+Formula 1 teams pit a median of 18 laps after detectable tyre degradation onset — a reactive gap persisting across all resource tiers (Mann-Whitney p=0.835). STRIDE is a causal dilated temporal convolutional network with physics-informed priors, monotonic degradation constraints, and isotonic calibration that detects this signal before teams act. STRIDE-Realism achieves AUC-ROC 0.839 ± 0.003 on 2018–2022 training data. Temporal validation on four unseen seasons yields AUC 0.606 (2023), 0.555 (2024), 0.608 (2025), and 0.646 (2026 partial). Among flagged stints, 93.7% provide ≥3 laps advance warning (median 15 laps, IQR [8,23]); a 3-lap warning recovers a median 27.8 seconds of the 78.5-second reactive gap cost. Leave-one-circuit-out validation yields mean AUC 0.583 ± 0.076 (2022) and 0.605 ± 0.075 (2023). Six-race continual fine-tuning recovers from zero-shot AUC 0.555 to 0.651 on 2024.
 
 ---
 
@@ -36,13 +32,13 @@ Physics constraints reduce cross-fold variance 4.7× (±0.014 → ±0.003). Regu
 
 ### Temporal Validation (Prospective)
 
-| Era | N Laps | AUC-ROC | AUC-PR | Notes |
-|---|---|---|---|---|
-| 2018–2022 (CV) | 99,191 | 0.839 ± 0.003 | — | Training |
-| 2023 (held-out) | 23,173 | 0.606 [0.595, 0.617] | 0.205 | Near-OOD |
-| 2024 (prospective) | 18,675 | 0.555 [0.544, 0.567] | 0.207 | Adaptation year |
-| 2025 (prospective) | 18,771 | 0.608 [0.597, 0.619] | 0.243 | Stabilising |
-| 2026 (prospective) | 12,571 | 0.646 [0.632, 0.660] | 0.225 | New regs, 1.76× random |
+| Split | AUC-ROC | Notes |
+|---|---|---|
+| CV 5-fold 2018–22 | 0.839 ± 0.003 | STRIDE-Realism |
+| 2023 holdout | 0.606 [0.595, 0.617] | |
+| 2024 prospective | 0.555 [0.544, 0.567] | Regulation change year |
+| 2025 prospective | 0.608 [0.597, 0.619] | |
+| 2026 prospective | 0.646 [0.632, 0.660] | Partial season |
 
 ### Uncertainty Quantification (STRIDE-UQ)
 
@@ -275,8 +271,7 @@ stride-f1/
 ```bibtex
 @inproceedings{sharma2027stride,
   title     = {{STRIDE}: Closing the Reactive Gap in Formula 1 Tyre Strategy
-               with Causal Sequence Modelling, Physics-Informed Learning,
-               and Reinforcement Learning},
+               with Causal Sequence Modelling and Physics-Informed Learning},
   author    = {Sharma, Vedant},
   booktitle = {Proceedings of the MIT Sloan Sports Analytics Conference},
   year      = {2027},
