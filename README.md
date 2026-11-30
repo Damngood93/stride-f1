@@ -1,10 +1,12 @@
+> **NOTE:** The analysis in `v2_updated/` supersedes the numbers in the rest of this README. Several of the preliminary abstract's headline figures (18-lap reactive gap, p = 0.835, STRIDE-Realism AUC 0.839) were not reproduced or were withdrawn. See `v2_updated/README.md` and `v2_updated/STRIDE_RESULTS_LEDGER.md`.
+
 # STRIDE: Closing the Reactive Gap in Formula 1 Tyre Strategy
 
 **Causal Sequence Modelling and Physics-Informed Learning**
 
-**Author:** Vedant Sharma · South Asian University / IIT Hyderabad  
+**Author:** Anonymous (double-blind review)  
 **Conference:** MIT Sloan Sports Analytics Conference 2027  
-**GitHub:** https://github.com/Damngood93/stride-f1
+**Repository:** anonymous.4open.science/r/stride-f1-A6C2
 
 ---
 
@@ -269,14 +271,14 @@ stride-f1/
 ## Citation
 
 ```bibtex
-@inproceedings{sharma2027stride,
+@inproceedings{anon2027stride,
   title     = {{STRIDE}: Closing the Reactive Gap in Formula 1 Tyre Strategy
                with Causal Sequence Modelling and Physics-Informed Learning},
-  author    = {Sharma, Vedant},
+  author    = {Anonymous},
   booktitle = {Proceedings of the MIT Sloan Sports Analytics Conference},
   year      = {2027},
   address   = {Boston, MA},
-  note      = {\url{https://github.com/Damngood93/stride-f1}}
+  note      = {\url{https://anonymous.4open.science/r/stride-f1-A6C2/}}
 }
 ```
 
