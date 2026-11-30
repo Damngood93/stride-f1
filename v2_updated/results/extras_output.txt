@@ -1,0 +1,438 @@
+valid targets 26352 | train 13657 test 12695 | target mean 0.514 sd 0.826
+pit-loss stops used: 3095 in 147 races | global median 22.6 s | per-race (shrunk) 10th/50th/90th pct: 20.8 / 22.5 / 25.4 s | min 18.6 max 31.3
+mean estimated pit loss by year: {2019: 22.96, 2020: 23.4, 2021: 22.81, 2022: 23.25, 2023: 22.53, 2024: 23.14, 2025: 22.43, 2026: 22.23}
+
+======================== BLOCK EX ========================
+field features built in 10s
+
+=== (2) SEVERITY METRICS, test 2023-26, remaining pace loss S (s) ===
+L0 tyre age + laps remaining             R2 +0.216 | MAE 5.05 s [4.39,5.91] | RMSE 8.16 | Spearman 0.525 [0.459,0.590] | calib slope 0.96 intercept +0.69 | tail MAE (S>=8 s) 9.8 s
+L1 + stint-relative pace history         R2 +0.416 | MAE 4.19 s [3.59,4.95] | RMSE 7.05 | Spearman 0.689 [0.641,0.733] | calib slope 0.94 intercept +0.11 | tail MAE (S>=8 s) 7.6 s
+L2 + physics window (PRE-SPECIFIED)      R2 +0.410 | MAE 4.16 s [3.52,4.91] | RMSE 7.08 | Spearman 0.690 [0.646,0.724] | calib slope 1.15 intercept -0.59 | tail MAE (S>=8 s) 8.3 s
+C1 + field features                      R2 +0.397 | MAE 4.22 s [3.56,4.99] | RMSE 7.16 | Spearman 0.685 [0.640,0.721] | calib slope 1.19 intercept -0.74 | tail MAE (S>=8 s) 8.5 s
+C3 L2 with Tweedie objective             R2 +0.367 | MAE 3.98 s [3.30,4.81] | RMSE 7.34 | Spearman 0.720 [0.680,0.753] | calib slope 1.24 intercept +0.33 | tail MAE (S>=8 s) 9.6 s
+decile calibration of the pre-specified model (mean predicted S, mean observed S, n):
+   decile  1: pred   0.08 | obs   0.60 | n 1781
+   decile  2: pred   1.14 | obs   0.99 | n 1780
+   decile  3: pred   2.05 | obs   1.70 | n 1780
+   decile  4: pred   3.05 | obs   2.57 | n 1780
+   decile  5: pred   4.18 | obs   4.00 | n 1780
+   decile  6: pred   5.45 | obs   5.58 | n 1780
+   decile  7: pred   6.91 | obs   6.90 | n 1780
+   decile  8: pred   8.81 | obs   9.17 | n 1780
+   decile  9: pred  11.48 | obs  12.18 | n 1780
+   decile 10: pred  17.31 | obs  20.10 | n 1781
+
+=== (1) REPLACEMENT-TYRE DECAY | measured per-race pit loss | tau -4 | 95 alerts (6.2% of 1528 stints) ===
+   policy gain  uncorrected +0.194 [-0.13,+0.61]  ->  corrected -0.151 [-0.47,+0.14]
+   oracle       uncorrected +1.023 [+0.59,+1.59]  ->  corrected +0.488 [+0.24,+0.82]
+   mean new-tyre wear charged per alert: 5.55 s | hit rate 46% -> 33%
+   (3) pit-loss shortest third  18.6-21.7 s | n  506 | policy +0.31 [-0.61,+1.54] | oracle +1.33 | alerted 11.1%
+   (3) pit-loss middle third    21.8-22.7 s | n  505 | policy +0.27 [-0.04,+0.59] | oracle +0.96 | alerted 5.7%
+   (3) pit-loss longest third   22.8-28.4 s | n  517 | policy +0.01 [-0.16,+0.27] | oracle +0.79 | alerted 1.9%
+   (4) lead time (laps before the team's own stop): median 15, IQR 7-22, share within 5 laps of the team's stop 20%
+       lead <=5 laps   n  19 | mean gain -17.0 s | hit 0%
+       lead 6-10 laps  n  15 | mean gain -8.5 s | hit 7%
+       lead >10 laps   n  61 | mean gain +12.2 s | hit 70%
+
+=== (1) REPLACEMENT-TYRE DECAY | fixed 22 s | tau -2 | 60 alerts (3.9% of 1528 stints) ===
+   policy gain  uncorrected +0.220 [-0.03,+0.56]  ->  corrected -0.015 [-0.19,+0.18]
+   oracle       uncorrected +1.091 [+0.66,+1.65]  ->  corrected +0.506 [+0.26,+0.83]
+   mean new-tyre wear charged per alert: 5.99 s | hit rate 55% -> 42%
+   (3) pit-loss longest third   22.0-22.0 s | n 1528 | policy +0.22 [-0.03,+0.56] | oracle +1.09 | alerted 3.9%
+   (4) lead time (laps before the team's own stop): median 16, IQR 7-22, share within 5 laps of the team's stop 20%
+       lead <=5 laps   n  12 | mean gain -17.1 s | hit 0%
+       lead 6-10 laps  n   7 | mean gain -8.0 s | hit 14%
+       lead >10 laps   n  41 | mean gain +14.6 s | hit 78%
+[block EX done in 560s]
+
+=== PASTE_BACK ===
+{
+ "pit_table": {
+  "n_stops": 3095,
+  "n_races": 147,
+  "global_median": 22.57599639892578,
+  "q10": 20.766838097950767,
+  "q50": 22.504785236559417,
+  "q90": 25.41266844049463,
+  "by_year": {
+   "2019": 22.96,
+   "2020": 23.4,
+   "2021": 22.81,
+   "2022": 23.25,
+   "2023": 22.53,
+   "2024": 23.14,
+   "2025": 22.43,
+   "2026": 22.23
+  }
+ },
+ "EX": {
+  "metrics": {
+   "L0 tyre age + laps remaining": {
+    "r2": 0.21627408865997222,
+    "mae": 5.052552294652409,
+    "mae_ci": [
+     4.386215487806131,
+     5.909236970845739
+    ],
+    "rmse": 8.161498989499638,
+    "spearman": 0.5245526943052539,
+    "spearman_ci": [
+     0.4593958852655642,
+     0.5896323552560727
+    ],
+    "calib_slope": 0.9611255172520281,
+    "calib_intercept": 0.6879430526679231,
+    "mae_tail_S_ge_8": 9.819259345957752,
+    "n": 17802
+   },
+   "L1 + stint-relative pace history": {
+    "r2": 0.41557540401332027,
+    "mae": 4.187989477161391,
+    "mae_ci": [
+     3.5901821358969097,
+     4.947309724755542
+    ],
+    "rmse": 7.047775653632293,
+    "spearman": 0.6887643669817094,
+    "spearman_ci": [
+     0.6411131099568401,
+     0.7330210742327476
+    ],
+    "calib_slope": 0.9448347630856259,
+    "calib_intercept": 0.10731536951922953,
+    "mae_tail_S_ge_8": 7.612257765259839,
+    "n": 17802
+   },
+   "L2 + physics window (PRE-SPECIFIED)": {
+    "r2": 0.41009240056435314,
+    "mae": 4.1619424259345585,
+    "mae_ci": [
+     3.518408003699565,
+     4.912964304806786
+    ],
+    "rmse": 7.080759177249329,
+    "spearman": 0.6895338731680507,
+    "spearman_ci": [
+     0.6459076811188426,
+     0.7243782473432852
+    ],
+    "calib_slope": 1.152022228475174,
+    "calib_intercept": -0.5857210936452142,
+    "mae_tail_S_ge_8": 8.289418892257254,
+    "n": 17802
+   },
+   "C1 + field features": {
+    "r2": 0.3969165092728293,
+    "mae": 4.215374533101304,
+    "mae_ci": [
+     3.5554232477503187,
+     4.99301816979387
+    ],
+    "rmse": 7.159398697555608,
+    "spearman": 0.684566316158134,
+    "spearman_ci": [
+     0.639901873627843,
+     0.7210373383430349
+    ],
+    "calib_slope": 1.1902131759612569,
+    "calib_intercept": -0.7369805478223933,
+    "mae_tail_S_ge_8": 8.468767722905636,
+    "n": 17802
+   },
+   "C3 L2 with Tweedie objective": {
+    "r2": 0.3665689454167098,
+    "mae": 3.9778024010697464,
+    "mae_ci": [
+     3.2981230033048137,
+     4.808205631976869
+    ],
+    "rmse": 7.3373207406122685,
+    "spearman": 0.7195770291772056,
+    "spearman_ci": [
+     0.6802987887840983,
+     0.7527756372065806
+    ],
+    "calib_slope": 1.241788150247817,
+    "calib_intercept": 0.33098839546548636,
+    "mae_tail_S_ge_8": 9.638239895245984,
+    "n": 17802
+   }
+  },
+  "calibration_deciles_L2": [
+   [
+    0.08080008098072283,
+    0.6020047068595886,
+    1781
+   ],
+   [
+    1.1427587765202643,
+    0.9944647550582886,
+    1780
+   ],
+   [
+    2.050814451936596,
+    1.7028456926345825,
+    1780
+   ],
+   [
+    3.051530161390302,
+    2.57354998588562,
+    1780
+   ],
+   [
+    4.177106148368903,
+    4.000853538513184,
+    1780
+   ],
+   [
+    5.449285174806063,
+    5.576166152954102,
+    1780
+   ],
+   [
+    6.914654495130973,
+    6.897632122039795,
+    1780
+   ],
+   [
+    8.814192301472639,
+    9.174729347229004,
+    1780
+   ],
+   [
+    11.482469203262566,
+    12.181662559509277,
+    1780
+   ],
+   [
+    17.308514327390633,
+    20.10307502746582,
+    1781
+   ]
+  ],
+  "decision": {
+   "measured per-race pit loss": {
+    "main": {
+     "uncorrected": {
+      "policy": [
+       0.1942486839859851,
+       [
+        -0.12768445226022374,
+        0.6136857294572886
+       ]
+      ],
+      "oracle": [
+       1.0234967197845672,
+       [
+        0.594128832794386,
+        1.5854539699663965
+       ]
+      ]
+     },
+     "replacement_tyre_corrected": {
+      "policy": [
+       -0.15057926581287906,
+       [
+        -0.46506330884755803,
+        0.1370612116586117
+       ]
+      ],
+      "oracle": [
+       0.4876088616741962,
+       [
+        0.241335604169183,
+        0.8197482040239554
+       ]
+      ],
+      "mean_new_tyre_wear_charged_at_alerts_s": 5.5462853399227825
+     },
+     "alerts": {
+      "n": 95,
+      "share": 0.06217277486910995,
+      "hit_rate_uncorrected": 0.4631578947368421,
+      "hit_rate_corrected": 0.3263157894736842,
+      "tau": -4
+     }
+    },
+    "pit_terciles": {
+     "shortest third": {
+      "pit_range": [
+       18.64190618003287,
+       21.720760163806734
+      ],
+      "n": 506,
+      "policy": [
+       0.30606854410368056,
+       [
+        -0.6137260694510761,
+        1.544900778466496
+       ]
+      ],
+      "oracle": [
+       1.3294595876730675,
+       [
+        0.33813802358399647,
+        2.775209811706283
+       ]
+      ],
+      "alert_share": 0.11067193675889328
+     },
+     "middle third": {
+      "pit_range": [
+       21.78684475547389,
+       22.661221398247612
+      ],
+      "n": 505,
+      "policy": [
+       0.273084989880742,
+       [
+        -0.03631131080470538,
+        0.5867870023724177
+       ]
+      ],
+      "oracle": [
+       0.9587166964800483,
+       [
+        0.3624421876290542,
+        1.5971627499397876
+       ]
+      ],
+      "alert_share": 0.05742574257425743
+     },
+     "longest third": {
+      "pit_range": [
+       22.813522007154383,
+       28.36322558367694
+      ],
+      "n": 517,
+      "policy": [
+       0.007801520163149376,
+       [
+        -0.16216869005031784,
+        0.2743912045491966
+       ]
+      ],
+      "oracle": [
+       0.7873201252336985,
+       [
+        0.1973730583287866,
+        1.5043032960075893
+       ]
+      ],
+      "alert_share": 0.019342359767891684
+     }
+    },
+    "lead_time": {
+     "median": 15.0,
+     "bins": {
+      "<=5 laps": {
+       "n": 19,
+       "mean_gain": -16.960980049282938,
+       "hit": 0.0
+      },
+      "6-10 laps": {
+       "n": 15,
+       "mean_gain": -8.4728410958522,
+       "hit": 0.06666666666666667
+      },
+      ">10 laps": {
+       "n": 61,
+       "mean_gain": 12.232184041061377,
+       "hit": 0.7049180327868853
+      }
+     }
+    }
+   },
+   "fixed 22 s": {
+    "main": {
+     "uncorrected": {
+      "policy": [
+       0.22017866466681996,
+       [
+        -0.034154324375969276,
+        0.5589395831362186
+       ]
+      ],
+      "oracle": [
+       1.0905433450069728,
+       [
+        0.6615908430582426,
+        1.6493094691864632
+       ]
+      ]
+     },
+     "replacement_tyre_corrected": {
+      "policy": [
+       -0.014910351430606393,
+       [
+        -0.19477518328117024,
+        0.17655774738158514
+       ]
+      ],
+      "oracle": [
+       0.5057888539576255,
+       [
+        0.25903329021611265,
+        0.8291332811742068
+       ]
+      ],
+      "mean_new_tyre_wear_charged_at_alerts_s": 5.986933609947792
+     },
+     "alerts": {
+      "n": 60,
+      "share": 0.03926701570680628,
+      "hit_rate_uncorrected": 0.55,
+      "hit_rate_corrected": 0.4166666666666667,
+      "tau": -2
+     }
+    },
+    "pit_terciles": {
+     "longest third": {
+      "pit_range": [
+       22.0,
+       22.0
+      ],
+      "n": 1528,
+      "policy": [
+       0.22017866466681996,
+       [
+        -0.034154324375969276,
+        0.5589395831362186
+       ]
+      ],
+      "oracle": [
+       1.0905433450069728,
+       [
+        0.6615908430582426,
+        1.6493094691864632
+       ]
+      ],
+      "alert_share": 0.03926701570680628
+     }
+    },
+    "lead_time": {
+     "median": 16.5,
+     "bins": {
+      "<=5 laps": {
+       "n": 12,
+       "mean_gain": -17.147416631380718,
+       "hit": 0.0
+      },
+      "6-10 laps": {
+       "n": 7,
+       "mean_gain": -7.9579644203186035,
+       "hit": 0.14285714285714285
+      },
+      ">10 laps": {
+       "n": 41,
+       "mean_gain": 14.583115856821944,
+       "hit": 0.7804878048780488
+      }
+     }
+    }
+   }
+  }
+ }
+}
+
